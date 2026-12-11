@@ -118,8 +118,11 @@ export function mountainLayer(o: {
     let n = tfbm(u, 0.5, P, 1000, 6, o.seed);
     if (o.sharp) n = (1 - Math.abs(n - 0.5) * 2) * o.sharp + n * (1 - o.sharp);
     if (o.mesa) {
-      const m = tfbm(u * 0.5, 3.5, P / 2, 1000, 3, o.seed + 5);
-      n = m > 0.52 ? 0.85 + n * 0.1 : n * 0.5;
+      // discrete flat-topped buttes with steep talus sides
+      const m = tfbm(u, 3.5, P, 1000, 3, o.seed + 5);
+      const k = clamp((m - 0.52) / 0.05, 0, 1);
+      const kk = k * k * (3 - 2 * k);
+      n = n * 0.42 * (1 - kk) + (0.8 + (n - 0.5) * 0.05) * kk;
     }
     heights[x] = clamp(o.base + (n - 0.5) * 2 * o.amp, 0.02, 0.98) * o.h;
   }
@@ -134,7 +137,8 @@ export function mountainLayer(o: {
       // ridges: directional light on facets
       const rid = tfbm((x / o.w) * P * 3 + y * 0.004, y * 0.02, P * 3, 1000, 2, o.seed + 7);
       l += (rid - 0.5) * 0.4 * L;
-      if (o.strata) l += Math.sin(y * 0.55 + n * 3) * 0.12;
+      if (o.strata) l += (Math.floor(y / 4 + n * 1.5) % 3 === 0 ? 0.06 : 0) - 0.02;
+      if (o.mesa) l += (tnoise(x * 0.45, y * 0.015, o.w * 0.45, 1000, o.seed + 9) - 0.5) * 0.3; // erosion streaks
       let col: RGB;
       if (o.snow && (1 - y / o.h) > (o.snowLine ?? 0.6) + (n - 0.5) * 0.15) col = pickRamp(o.snow, l + 0.2, x, y);
       else col = pickRamp(o.ramp, l, x, y);

@@ -7,6 +7,10 @@ import { buildAutumn } from '../art/themes/autumn';
 import { buildAutumnTrack } from './autumn';
 import { buildCity } from '../art/themes/city';
 import { buildCityTrack } from './city';
+import { buildDesert } from '../art/themes/desert';
+import { buildDesertTrack } from './desert';
+import { buildSnow } from '../art/themes/snow';
+import { buildSnowTrack } from './snow';
 import { buildCarSprites, CarSpriteSet } from '../art/carSprites';
 import { CARS, CarSpec, RIVAL_PAINTS, TRAFFIC_PAINTS } from '../game/cars';
 import { Rng } from '../core/math';
@@ -27,6 +31,8 @@ export const TRACKS: TrackInfo[] = [
   { id: 'coast', name: 'SAPPHIRE COAST', sub: 'SUMMER SEASIDE', desc: 'Fast beach boulevards, a cliff tunnel and the great sea bridge.', laps: 3, traffic: 0.9, difficulty: 1, theme: buildCoast, build: buildCoastTrack },
   { id: 'autumn', name: 'MAPLE PASS', sub: 'GOLDEN HOUR MOUNTAIN PASS', desc: 'Climbing esses, two drift hairpins, a summit lake and a timber gorge bridge.', laps: 3, traffic: 0.35, difficulty: 3, theme: buildAutumn, build: buildAutumnTrack },
   { id: 'city', name: 'MIDNIGHT METRO', sub: 'RAIN-SOAKED DOWNTOWN', desc: 'Neon avenues, right-angle corners, an underpass and the elevated expressway. Heavy traffic.', laps: 3, traffic: 1.35, difficulty: 3, theme: buildCity, build: buildCityTrack },
+  { id: 'desert', name: 'MIRAGE CANYON', sub: 'SUNSET DESERT HIGHWAY', desc: 'Flat-out straights and blind crests, a blinding sandstorm and a red-rock canyon. Save nitro for the salt flats.', laps: 2, traffic: 0.6, difficulty: 2, theme: buildDesert, build: buildDesertTrack },
+  { id: 'snow', name: 'GLACIER RIDGE', sub: 'ALPINE SNOW AND ICE', desc: 'Packed snow, a blue glacier tunnel and a glazed frozen-lake causeway. Smooth inputs keep you on the road.', laps: 3, traffic: 0.3, difficulty: 4, theme: buildSnow, build: buildSnowTrack },
 ];
 
 export function registerTrack(t: TrackInfo) {

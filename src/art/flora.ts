@@ -250,7 +250,7 @@ export function rock(rng: Rng, o: { w: number; h: number; ramp: Ramp; lt: Lt; sn
     else if (edge < 0.12 && nl[k] > 0.25) l += 0.07; // lit bevel
     // flat facets: dither only lightly (fixed threshold with sparse noise)
     const sp = (Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) >>> 0;
-    const dx = sp % 6 === 0 ? x : 1, dy = sp % 6 === 0 ? y : 1;
+    const dx = sp % 11 === 0 ? x : 1, dy = sp % 11 === 0 ? y : 1;
     if (o.snow && snowy[k] > 0.25 && v > 0.3) return pickRamp(o.snow, 0.45 + nl[k] * 0.5, dx, dy);
     return pickRamp(o.ramp, l, dx, dy);
   });
