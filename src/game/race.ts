@@ -71,6 +71,8 @@ const TRAFFIC_SPEC = (model: string): CarSpec => ({
   mass: model === 'truck' ? 3.5 : model === 'van' ? 1.6 : 1.1,
 });
 
+const TT_RUNUP = 320;
+
 export class Race {
   cfg: RaceConfig;
   track: Track;
@@ -113,6 +115,8 @@ export class Race {
   ghostRec: number[] = [];
   ghostLapStart = 0;
   recLapStart = 0;
+  /** time-trial: race time when the player first crossed the line (-1 = not yet) */
+  ttStart = -1;
   slipT = 0;
   fuel = 100;
   nextCheckpoint = 0;
@@ -163,13 +167,15 @@ export class Race {
         c.x = 0;
         c.dist = START_Z - 8;
       }
+      // time trial: rolling start, the clock starts at the line (flying laps, ghost in sync)
+      if (cfg.mode === 'tt') c.dist = START_Z - TT_RUNUP;
     });
     if (slots % 2 === 0 && nR > 0) this.player.x = 2.4;
     this.cars.push(this.player);
     this.player.nitro = cfg.mode === 'endless' ? 50 : 35;
     for (const c of this.cars) {
       c.lapStart = 0;
-      c.lap = 0;
+      c.lap = cfg.mode === 'tt' ? -1 : 0;
     }
     // traffic
     const density = cfg.traffic;
@@ -688,10 +694,22 @@ export class Race {
           c.lapStart = this.time;
           if (c === P) this.onPlayerLap(lt, lap);
         }
+        if (lap === 0 && c.lap === -1) {
+          // time trial rolling start: clock starts now
+          c.lapStart = this.time;
+          if (c === P) {
+            this.ttStart = this.time;
+            this.recLapStart = this.time;
+            this.ghostRec = [];
+            this.startGhostLap();
+            this.msg('GO FOR TIME', '#7dff6a');
+            audio.chime('lap');
+          }
+        }
         c.lap = lap;
         if (lap >= this.cfg.laps && !c.finished) {
           c.finished = true;
-          c.finishTime = this.time;
+          c.finishTime = this.time - (this.cfg.mode === 'tt' && c === P ? Math.max(0, this.ttStart) : 0);
           if (c === P) this.onPlayerFinish();
         }
       } else if (lap < c.lap) c.lap = lap;
@@ -720,7 +738,8 @@ export class Race {
     if (isBest) this.bestLap = lt;
     // ghost save
     if (this.cfg.mode === 'tt') {
-      if (isBest) this.bestGhost = { track: this.cfg.trackId, car: this.cfg.carId, lap: lt, samples: this.ghostRec.slice() };
+      const ref = Math.min(this.bestGhost ? this.bestGhost.lap : Infinity, this.cfg.ghost ? this.cfg.ghost.lap : Infinity);
+      if (lt < ref) this.bestGhost = { track: this.cfg.trackId, car: this.cfg.carId, lap: lt, samples: this.ghostRec.slice() };
       this.ghostRec = [];
       this.recLapStart = this.time;
       if (this.bestGhost) this.startGhostLap();
@@ -751,7 +770,11 @@ export class Race {
     const g = this.ghost;
     const data = this.bestGhost ?? this.cfg.ghost;
     if (!g || !data) return;
-    const t = this.time - (this.lapOf(P) >= 1 && this.bestGhost ? this.ghostLapStart : this.ghostLapStart);
+    if (this.lapOf(P) < 0) {
+      g.dist = -1e9;
+      return;
+    }
+    const t = this.time - this.ghostLapStart;
     const s = data.samples;
     // binary search on time
     let lo = 0, hi = s.length / 4 - 1;
@@ -776,6 +799,29 @@ export class Race {
     g.yawVis = lerp(s[lo * 4 + 3], s[hi * 4 + 3], f);
     g.v = P.v;
     g.phaseDist += P.v * dt;
+  }
+
+  /** time-trial split vs. the reference ghost lap at the player's current lap distance (s, <0 = ahead) */
+  ghostDelta(): number | null {
+    const data = this.bestGhost ?? this.cfg.ghost;
+    const P = this.player;
+    const lap = this.lapOf(P);
+    if (!data || lap < 0 || P.finished) return null;
+    const d = P.dist - START_Z - lap * this.track.length;
+    const s = data.samples;
+    const n = s.length / 4;
+    if (n < 2 || d < 30) return null;
+    let lo = 0, hi = n - 1;
+    if (d > s[hi * 4 + 1]) return null;
+    while (hi - lo > 1) {
+      const m = (lo + hi) >> 1;
+      if (s[m * 4 + 1] <= d) lo = m;
+      else hi = m;
+    }
+    const d0 = s[lo * 4 + 1], d1 = s[hi * 4 + 1];
+    const f = d1 > d0 ? clamp((d - d0) / (d1 - d0), 0, 1) : 0;
+    const gt = lerp(s[lo * 4], s[hi * 4], f);
+    return this.time - P.lapStart - gt;
   }
 
   onPlayerFinish() {

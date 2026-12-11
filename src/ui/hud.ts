@@ -59,10 +59,23 @@ export function drawHUD(ctx: CanvasRenderingContext2D, race: Race, W: number, H:
       drawText(ctx, (Math.max(0, P.dist - 45) / 1000).toFixed(2) + ' KM', x, pad + 14, { color: '#ffffff', scale: 2, align: 'right', shadow: OUT });
     } else {
       drawText(ctx, 'TIME', x - 120, pad + 5, { color: '#9fb4ff', shadow: OUT });
-      drawText(ctx, fmtTime(race.time, 2), x, pad + 5, { color: '#ffffff', scale: 2, align: 'right', shadow: OUT });
-      const lapT = race.started ? race.time - P.lapStart : 0;
+      const tt = mode === 'tt';
+      const tNow = tt ? (race.ttStart >= 0 ? (P.finished ? P.finishTime : race.time - race.ttStart) : 0) : race.time;
+      drawText(ctx, fmtTime(tNow, 2), x, pad + 5, { color: '#ffffff', scale: 2, align: 'right', shadow: OUT });
+      const lapT = race.started && !(tt && race.ttStart < 0) ? race.time - P.lapStart : 0;
       drawText(ctx, 'LAP ' + fmtTime(lapT, 2), x, pad + 23, { color: '#d8e0ff', align: 'right', shadow: OUT });
-      drawText(ctx, 'BEST ' + fmtTime(race.bestLap, 2), x, pad + 33, { color: '#ffd76a', align: 'right', shadow: OUT });
+      const best = Math.min(race.bestLap, tt && race.cfg.ghost ? race.cfg.ghost.lap : Infinity);
+      drawText(ctx, 'BEST ' + fmtTime(best, 2), x, pad + 33, { color: '#ffd76a', align: 'right', shadow: OUT });
+      if (tt) {
+        const dl = race.ghostDelta();
+        if (dl !== null) {
+          slantPanel(ctx, W - 118, pad + 50, 126, 20, 8, 'rgba(8,10,24,0.62)');
+          drawText(ctx, (dl < 0 ? '-' : '+') + Math.abs(dl).toFixed(2), x, pad + 54, { color: dl < 0 ? '#7dff6a' : '#ff6a5a', scale: 2, align: 'right', shadow: OUT });
+          drawText(ctx, 'GHOST', W - 108, pad + 58, { color: '#9fb4ff', shadow: OUT });
+        } else if (race.ttStart < 0) {
+          drawText(ctx, 'ROLLING START', x, pad + 54, { color: '#9fb4ff', align: 'right', shadow: OUT });
+        }
+      }
     }
   }
   // ---------- messages ----------
@@ -140,7 +153,7 @@ function drawLights(ctx: CanvasRenderingContext2D, cx: number, y: number, lit: n
 function drawSpeedo(ctx: CanvasRenderingContext2D, race: Race, right: number, bottom: number, touch: boolean) {
   const P = race.player;
   const w = 156, h = 66;
-  const x0 = right - w, y0 = touch ? 54 : bottom - h;
+  const x0 = right - w, y0 = touch ? (race.cfg.mode === 'tt' ? 80 : 54) : bottom - h;
   slantPanel(ctx, x0, y0, w + 12, h, 12, 'rgba(8,10,24,0.62)');
   // tach: rising bars
   const bars = 22;
