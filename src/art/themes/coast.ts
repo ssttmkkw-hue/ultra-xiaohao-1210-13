@@ -139,7 +139,7 @@ export function buildCoast(): Theme {
     night: false,
     carLight: DAY_LIGHT,
     props,
-    tunnel: { wall: hex('#7a746c'), wall2: hex('#66615a'), ceil: hex('#4a4744'), lamp: hex('#ffd890'), portal: rockPortal(hex('#7e6e60'), hex('#a8947c'), 5), portalTint: hex('#2a2420') },
+    tunnel: { wall: hex('#7a746c'), wall2: hex('#66615a'), ceil: hex('#4a4744'), lamp: hex('#ffd890'), portal: rockPortal(hex('#7e6e60'), hex('#a8947c'), 5), portalTint: hex('#2a2420'), stripe: hex('#c8a040'), mottle: 0.05 },
     weather: 'none',
     grade: null,
     vignette: 0.25,

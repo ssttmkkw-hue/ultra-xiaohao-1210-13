@@ -206,7 +206,7 @@ export function buildDesert(): Theme {
     night: false,
     carLight: SUNSET_LIGHT,
     props,
-    tunnel: { wall: hex('#7a5a4a'), wall2: hex('#6a4a3c'), ceil: hex('#3a2a24'), lamp: hex('#ffc080'), portal: rockPortal(hex('#6a2c20'), hex('#c0683c'), 12), portalTint: hex('#2a1410') },
+    tunnel: { wall: hex('#7a5a4a'), wall2: hex('#6a4a3c'), ceil: hex('#3a2a24'), lamp: hex('#ffc080'), portal: rockPortal(hex('#6a2c20'), hex('#c0683c'), 12), portalTint: hex('#2a1410'), stripe: hex('#c07040'), mottle: 0.06 },
     weather: 'dust',
     grade: { tint: [255, 120, 90], a: 0.1, mode: 'soft-light' },
     vignette: 0.35,

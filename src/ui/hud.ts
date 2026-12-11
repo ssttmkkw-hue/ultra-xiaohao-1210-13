@@ -140,7 +140,7 @@ function drawLights(ctx: CanvasRenderingContext2D, cx: number, y: number, lit: n
 function drawSpeedo(ctx: CanvasRenderingContext2D, race: Race, right: number, bottom: number, touch: boolean) {
   const P = race.player;
   const w = 156, h = 66;
-  const x0 = right - w, y0 = bottom - h - (touch ? 92 : 0);
+  const x0 = right - w, y0 = touch ? 54 : bottom - h;
   slantPanel(ctx, x0, y0, w + 12, h, 12, 'rgba(8,10,24,0.62)');
   // tach: rising bars
   const bars = 22;

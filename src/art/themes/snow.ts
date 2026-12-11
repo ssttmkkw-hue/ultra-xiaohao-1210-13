@@ -234,7 +234,7 @@ export function buildSnow(): Theme {
     night: false,
     carLight: SNOW_LIGHT,
     props,
-    tunnel: { wall: hex('#6a9ac8'), wall2: hex('#5a86b4'), ceil: hex('#3a5a86'), lamp: hex('#d8f0ff'), portal: rockPortal(hex('#3a404e'), hex('#868ea0'), 15, hex('#f4f8ff')), portalTint: hex('#1a2a40') },
+    tunnel: { wall: hex('#6a9ac8'), wall2: hex('#5a86b4'), ceil: hex('#3a5a86'), lamp: hex('#d8f0ff'), portal: rockPortal(hex('#3a404e'), hex('#868ea0'), 15, hex('#f4f8ff')), portalTint: hex('#1a2a40'), stripe: hex('#a8e0ff'), mottle: 0.14 },
     weather: 'snow',
     grade: { tint: [180, 210, 255], a: 0.08, mode: 'soft-light' },
     vignette: 0.28,

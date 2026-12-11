@@ -371,7 +371,7 @@ export class Renderer {
     for (const L of th.layers) {
       const img = L.img;
       const iw = img.width;
-      let ox = -(heading * f * L.parallax) - this.cam.lateral * L.parallax * 0.0 + (L.drift ?? 0) * this.time;
+      let ox = heading * f * L.parallax + (L.drift ?? 0) * this.time;
       ox = ((ox % iw) + iw) % iw;
       const y = Math.round(hor + L.y - img.height);
       if (L.additive) ctx.globalCompositeOperation = 'lighter';
@@ -555,7 +555,9 @@ export class Renderer {
     const fog = seg.fogF;
     const zAbs = this.baseZ + n * SEG;
     const ph = Math.floor(zAbs / SEG) % 3;
-    const lightK = ph === 1 ? 1.0 : 0.72;
+    const si = Math.floor(zAbs / SEG);
+    const hsh = ((si * 2654435761) >>> 0) / 4294967296;
+    const lightK = (ph === 1 ? 1.0 : 0.74) * (1 + ((th.mottle ?? 0.05) * (hsh - 0.5) * 2));
     const wallC = this.shade(ph === 1 ? th.wall : th.wall2, lightK, fog);
     const ctx0 = this.ctx;
     ctx0.save();
@@ -572,6 +574,26 @@ export class Renderer {
       this.wallPoly([xr1, xr2, xr2, xr1], [b1, b2, t2, t1], wallC);
     }
     this.wallPoly([xl1, xl2, xr2, xr1], [t1, t2, t2, t1], this.shade(th.ceil, lightK * 0.9, fog));
+    // lower wall band + accent stripe (gives the walls structure and a speed cue)
+    const w1 = p1.sy - 1.7 * p1.sc, w2 = p2.sy - 1.7 * p2.sc;
+    const bandC = this.shade(th.wall2, lightK * 0.62, fog);
+    this.wallPoly([xl1, xl2, xl2, xl1], [b1, b2, w2, w1], bandC);
+    this.wallPoly([xr1, xr2, xr2, xr1], [b1, b2, w2, w1], bandC);
+    if (th.stripe && p2.sc > 0.8) {
+      const s1 = p1.sy - 2.0 * p1.sc, s2 = p2.sy - 2.0 * p2.sc;
+      const stC = this.shade(th.stripe, ph === 1 ? 1 : 0.8, fog);
+      this.wallPoly([xl1, xl2, xl2, xl1], [w1, w2, s2, s1], stC);
+      this.wallPoly([xr1, xr2, xr2, xr1], [w1, w2, s2, s1], stC);
+    }
+    // structural rib between wall panels
+    if (ph === 0 && p2.sc > 0.5) {
+      const rw = Math.max(1, 0.35 * p1.sc);
+      const ribC = this.shade(th.ceil, 0.7, fog);
+      ctx0.fillStyle = ribC;
+      ctx0.fillRect(xl1 - rw, t1, rw, b1 - t1);
+      ctx0.fillRect(xr1, t1, rw, b1 - t1);
+      ctx0.fillRect(xl1, t1, xr1 - xl1, Math.max(1, 0.3 * p1.sc));
+    }
     // lane-side kerb strip
     const k1 = p1.sy - 0.5 * p1.sc, k2 = p2.sy - 0.5 * p2.sc;
     this.wallPoly([xl1, xl2, xl2, xl1], [b1, b2, k2, k1], this.shade(th.wall2, 0.55, fog));

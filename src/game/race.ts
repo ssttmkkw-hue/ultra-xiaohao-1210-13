@@ -104,6 +104,7 @@ export class Race {
   rivalEngine: EngineSynth | null = null;
   rivalVoice: Car | null = null;
   stats = { overtakes: 0, nearMiss: 0, drifts: 0, maxSpeed: 0, combo: 0, comboT: 0, topCombo: 0, score: 0 };
+  passTime = new Map<Car, number>();
   passState = new Map<Car, number>();
   hitCool = 0;
   propCool = 0;
@@ -640,8 +641,11 @@ export class Race {
       const dz = this.wrapDz(P.dist - o.dist);
       const s = sign(dz) || -1;
       const prev = this.passState.get(o) ?? s;
-      if (prev < 0 && s > 0 && Math.abs(dz) < 10) {
+      if (prev < 0 && s > 0 && Math.abs(dz) < 10 && this.time - (this.passTime.get(o) ?? -99) < 10) {
+        // re-pass of a car swapped with moments ago: no reward (prevents farming)
+      } else if (prev < 0 && s > 0 && Math.abs(dz) < 10) {
         // overtake
+        this.passTime.set(o, this.time);
         const dx = Math.abs(P.x - o.x);
         const rel = P.v - o.v;
         this.stats.overtakes++;

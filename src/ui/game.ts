@@ -380,7 +380,7 @@ export class Game {
     if (i === 1) s.music = step(s.music);
     if (i === 2) s.sfx = step(s.sfx);
     if (i === 3) s.difficulty = clamp(s.difficulty + d, 0, 2) as 0 | 1 | 2;
-    if (i === 4) s.laps = clamp(s.laps + d, 1, 7);
+    if (i === 4) s.laps = clamp(s.laps + d, 0, 7);
     if (i === 5) s.traffic = !s.traffic;
     if (i === 6) s.autoAccel = !s.autoAccel;
     if (i === 7) s.showFps = !s.showFps;
@@ -427,7 +427,7 @@ export class Game {
     const ld = this.loaded!;
     const info = TRACKS.find((t) => t.id === this.trackId)!;
     const mode = this.mode;
-    const laps = mode === 'gp' ? info.laps : mode === 'tt' ? 3 : mode === 'endless' ? 999 : save.settings.laps;
+    const laps = mode === 'gp' ? info.laps : mode === 'tt' ? 3 : mode === 'endless' ? 999 : save.settings.laps || info.laps;
     let ghost: GhostData | null = null;
     if (mode === 'tt') ghost = loadGhost(this.trackId);
     let track = ld.track;
@@ -761,6 +761,12 @@ export class Game {
 
   drawFooter(ctx: CanvasRenderingContext2D, left: string, right: string) {
     const W = this.W, H = this.H;
+    if (this.c.input.usingTouch) {
+      const tr = (t: string) => t.replace('ENTER SELECT   ESC BACK', 'TAP TWICE TO SELECT').replace('◄ ► CHOOSE   ESC BACK', '◄ BACK     TAP SIDES TO CHOOSE')
+        .replace('ESC BACK', '◄ BACK').replace('LEFT/RIGHT CHANGE', 'TAP TO CHANGE').replace('ENTER CONFIRM', 'TAP CENTER TO CONFIRM').replace('ENTER RACE', 'TAP CENTER TO RACE');
+      left = tr(left);
+      right = tr(right);
+    }
     ctx.fillStyle = 'rgba(5,6,14,0.75)';
     ctx.fillRect(0, H - 26, W, 26);
     ctx.fillStyle = 'rgba(255,90,60,0.9)';
@@ -799,7 +805,7 @@ export class Game {
       ['MUSIC VOLUME', bar(s.music)],
       ['SFX VOLUME', bar(s.sfx)],
       ['DIFFICULTY', ['EASY', 'NORMAL', 'HARD'][s.difficulty]],
-      ['QUICK RACE LAPS', String(s.laps)],
+      ['QUICK RACE LAPS', s.laps ? String(s.laps) : 'AUTO'],
       ['TRAFFIC', s.traffic ? 'ON' : 'OFF'],
       ['TOUCH AUTO-GAS', s.autoAccel ? 'ON' : 'OFF'],
       ['SHOW FPS', s.showFps ? 'ON' : 'OFF'],

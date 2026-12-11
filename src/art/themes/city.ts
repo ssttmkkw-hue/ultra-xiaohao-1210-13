@@ -258,7 +258,7 @@ export function buildCity(): Theme {
     night: true,
     carLight: NIGHT_LIGHT,
     props,
-    tunnel: { wall: hex('#4a4a54'), wall2: hex('#3a3a44'), ceil: hex('#26262e'), lamp: hex('#ffd890'), portal: concretePortal(hex('#3a3a44'), hex('#22222a'), 4), portalTint: hex('#0a0a12') },
+    tunnel: { wall: hex('#4a4a54'), wall2: hex('#3a3a44'), ceil: hex('#26262e'), lamp: hex('#ffd890'), portal: concretePortal(hex('#3a3a44'), hex('#22222a'), 4), portalTint: hex('#0a0a12'), stripe: hex('#d8b040'), mottle: 0.04 },
     weather: 'rain',
     bridge: { deck: hex('#2a2a32'), side: hex('#1a1a22') },
     grade: { tint: [90, 40, 160], a: 0.1, mode: 'soft-light' },

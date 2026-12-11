@@ -163,7 +163,7 @@ export function buildAutumn(): Theme {
     night: false,
     carLight: AUTUMN_LIGHT,
     props,
-    tunnel: { wall: hex('#6a6058'), wall2: hex('#585048'), ceil: hex('#3e3834'), lamp: hex('#ffc070'), portal: rockPortal(hex('#4a4442'), hex('#7e746c'), 8), portalTint: hex('#2a1e18') },
+    tunnel: { wall: hex('#6a6058'), wall2: hex('#585048'), ceil: hex('#3e3834'), lamp: hex('#ffc070'), portal: rockPortal(hex('#4a4442'), hex('#7e746c'), 8), portalTint: hex('#2a1e18'), stripe: hex('#a8783c'), mottle: 0.06 },
     weather: 'leaves',
     grade: { tint: [255, 170, 90], a: 0.08, mode: 'soft-light' },
     vignette: 0.32,

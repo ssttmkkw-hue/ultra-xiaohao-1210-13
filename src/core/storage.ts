@@ -9,7 +9,7 @@ export interface Settings {
   autoAccel: boolean;
   showFps: boolean;
   traffic: boolean;
-  laps: number; // single race laps
+  laps: number; // single race laps (0 = track default)
   quality: 0 | 1; // 0 low (mobile) 1 high
 }
 
@@ -29,7 +29,7 @@ export interface Save {
 }
 
 const defaults: Save = {
-  settings: { master: 0.8, music: 0.5, sfx: 0.9, difficulty: 1, autoAccel: true, showFps: false, traffic: true, laps: 3, quality: 1 },
+  settings: { master: 0.8, music: 0.5, sfx: 0.9, difficulty: 1, autoAccel: true, showFps: false, traffic: true, laps: 0, quality: 1 },
   bestLap: {},
   bestRace: {},
   bestLapCar: {},

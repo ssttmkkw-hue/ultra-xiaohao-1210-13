@@ -31,7 +31,7 @@ export interface Theme {
   night: boolean;
   carLight: Lighting;
   props: Record<string, PropDef>;
-  tunnel: { wall: RGB; wall2: RGB; ceil: RGB; lamp: RGB; portal: HTMLCanvasElement; portalTint: RGB };
+  tunnel: { wall: RGB; wall2: RGB; ceil: RGB; lamp: RGB; portal: HTMLCanvasElement; portalTint: RGB; stripe?: RGB; mottle?: number };
   weather: 'none' | 'leaves' | 'snow' | 'dust' | 'rain' | 'spray';
   bridge?: { deck: RGB; side: RGB };
   grade: { tint: RGB; a: number; mode: GlobalCompositeOperation } | null;
