@@ -117,6 +117,8 @@ export class Race {
   recLapStart = 0;
   /** time-trial: race time when the player first crossed the line (-1 = not yet) */
   ttStart = -1;
+  /** segments drawn ahead; lowered by the adaptive quality governor on slow devices */
+  drawDistMax = 300;
   slipT = 0;
   fuel = 100;
   nextCheckpoint = 0;
@@ -965,7 +967,7 @@ export class Race {
     this.cam.horizon = H * 0.4 + this.pitch * f * 0.55 + introK * 60;
     this.cam.heading = this.heading + this.camX * 0.004;
     this.cam.lateral = this.camX;
-    this.cam.drawDist = 300;
+    this.cam.drawDist = this.drawDistMax;
     // set draw z for cars
     for (const c of this.all) c.z = this.cam.z + this.wrapRel(c.dist - this.cam.z);
     if (this.ghost) this.ghost.z = this.cam.z + this.wrapRel(this.ghost.dist - this.cam.z);

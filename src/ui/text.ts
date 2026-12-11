@@ -72,13 +72,56 @@ export function drawText(ctx: CanvasRenderingContext2D, s: string, x: number, y:
   else if (o.align === 'right') x0 = x - w;
   x0 = Math.round(x0);
   y = Math.round(y);
+  if (scale !== Math.round(scale)) {
+    // animated (fractional) scales: draw directly, don't pollute the glyph cache
+    if (o.outline) {
+      const a = atlas(o.outline);
+      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]]) blitStr(ctx, a, s, x0 + dx * Math.max(1, scale / 2 | 0), y + dy * Math.max(1, scale / 2 | 0), scale, sp, o.italic);
+    }
+    if (o.shadow) blitStr(ctx, atlas(o.shadow), s, x0 + Math.max(1, scale >> 1), y + Math.max(1, scale >> 1), scale, sp, o.italic);
+    blitStr(ctx, atlas(o.color ?? '#ffffff'), s, x0, y, scale, sp, o.italic);
+    return w;
+  }
+  // one cached composite (outline + shadow + fill, italic shear baked in) per glyph and style:
+  // 1 drawImage per character instead of up to 9 passes x 7 sheared rows
+  const key = `${scale}|${o.italic ? 1 : 0}|${o.color ?? '#ffffff'}|${o.outline ?? ''}|${o.shadow ?? ''}`;
+  let st = styleCache.get(key);
+  if (!st) {
+    if (styleCache.size > 160) styleCache.clear();
+    st = new Map();
+    styleCache.set(key, st);
+  }
+  let cx = x0;
+  for (const ch of s) {
+    if (ch !== ' ') {
+      let g = st.get(ch);
+      if (!g) {
+        g = glyphSprite(ch, scale, o);
+        st.set(ch, g);
+      }
+      ctx.drawImage(g, cx - GPAD, y - GPAD);
+    }
+    cx += (FW + sp) * scale;
+  }
+  return w;
+}
+
+const GPAD = 4;
+const styleCache = new Map<string, Map<string, HTMLCanvasElement>>();
+function glyphSprite(ch: string, scale: number, o: TextOpts): HTMLCanvasElement {
+  const shear = o.italic ? Math.round(((FH - 1) * scale) / 3) : 0;
+  const c = makeCanvas(FW * scale + shear + GPAD * 2, FH * scale + GPAD * 2);
+  const x = c.getContext('2d')!;
+  x.imageSmoothingEnabled = false;
+  const ox = GPAD, oy = GPAD;
   if (o.outline) {
     const a = atlas(o.outline);
-    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]]) blitStr(ctx, a, s, x0 + dx * Math.max(1, scale / 2 | 0), y + dy * Math.max(1, scale / 2 | 0), scale, sp, o.italic);
+    const d = Math.max(1, (scale / 2) | 0);
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]]) blitStr(x, a, ch, ox + dx * d, oy + dy * d, scale, 1, o.italic);
   }
-  if (o.shadow) blitStr(ctx, atlas(o.shadow), s, x0 + Math.max(1, scale >> 1), y + Math.max(1, scale >> 1), scale, sp, o.italic);
-  blitStr(ctx, atlas(o.color ?? '#ffffff'), s, x0, y, scale, sp, o.italic);
-  return w;
+  if (o.shadow) blitStr(x, atlas(o.shadow), ch, ox + Math.max(1, scale >> 1), oy + Math.max(1, scale >> 1), scale, 1, o.italic);
+  blitStr(x, atlas(o.color ?? '#ffffff'), ch, ox, oy, scale, 1, o.italic);
+  return c;
 }
 
 function blitStr(ctx: CanvasRenderingContext2D, a: HTMLCanvasElement, s: string, x: number, y: number, scale: number, sp: number, italic?: boolean) {

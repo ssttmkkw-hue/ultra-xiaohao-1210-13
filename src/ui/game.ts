@@ -39,6 +39,9 @@ export class Game {
   t = 0;
   st = 0; // scene time
   fps = 60;
+  /** adaptive quality: set once sustained low frame rate is seen in a race (persists for the session) */
+  lowQ = false;
+  private lowT = 0;
   race: Race | null = null;
   attract: Race | null = null;
   attractLoading = false;
@@ -53,6 +56,7 @@ export class Game {
   pauseSel = 0;
   resSel = 0;
   prev: HTMLCanvasElement;
+  prevOk = false;
   gp: { round: number; points: Map<string, number>; names: Map<string, string>; results: { place: number }[] } | null = null;
   fade = 0;
   pending: (() => void) | null = null;
@@ -457,6 +461,12 @@ export class Game {
   updateRace(dt: number) {
     const inp = this.c.input;
     const r = this.race!;
+    // adaptive quality governor
+    if (!this.lowQ && !this.paused && r.phase === 'race') {
+      this.lowT = this.fps < 45 ? this.lowT + dt : Math.max(0, this.lowT - dt);
+      if (this.lowT > 3) this.lowQ = true;
+    }
+    r.drawDistMax = this.lowQ ? 190 : 300;
     if (inp.usingTouch) inp.zones = TOUCH_LAYOUT(this.W, this.H);
     if (inp.wasPressed('pause') || inp.tapped('pause')) {
       this.paused = !this.paused;
@@ -665,7 +675,7 @@ export class Game {
       sctx.fillStyle = `rgba(5,6,12,${clamp(this.fade, 0, 1)})`;
       sctx.fillRect(0, 0, W, H);
     }
-    ctx.drawImage(scene, 0, 0);
+    if (ctx.canvas !== scene) ctx.drawImage(scene, 0, 0);
   }
 
   post(r: Race) {
@@ -674,7 +684,8 @@ export class Game {
     const th = r.theme;
     const P = r.player;
     // nitro zoom blur using previous frame
-    if (P.nitroOn || r.boostFlash > 0) {
+    const blur = (P.nitroOn || r.boostFlash > 0) && !this.lowQ;
+    if (blur && this.prevOk) {
       const k = P.nitroOn ? 0.3 : r.boostFlash * 0.25;
       const z = P.nitroOn ? 14 : 8;
       sctx.globalAlpha = k;
@@ -700,10 +711,11 @@ export class Game {
       sctx.fillRect(0, 0, W, H);
     }
     // vignette
-    sctx.drawImage(this.vignette(th.vignette), 0, 0);
+    if (!this.lowQ) sctx.drawImage(this.vignette(th.vignette), 0, 0);
     // copy for blur next frame
-    const pc = this.prev.getContext('2d')!;
-    pc.drawImage(this.c.scene, 0, 0);
+    // (only while the blur is in use: a full-screen copy is not free on software-rendered canvases)
+    if (blur) this.prev.getContext('2d')!.drawImage(this.c.scene, 0, 0);
+    this.prevOk = blur;
   }
   private vig: HTMLCanvasElement | null = null;
   private vigK = -1;
@@ -1124,7 +1136,7 @@ export class Game {
   gpSaved = false;
 }
 
-const previewZ: Record<string, number> = { coast: 2580, autumn: 1200, city: 900, desert: 1500, snow: 1100 };
+const previewZ: Record<string, number> = { coast: 2580, autumn: 1200, city: 900, desert: 1500, snow: 1560 };
 
 import * as aiMod from '../game/ai';
 void lerp;

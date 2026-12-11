@@ -2,7 +2,6 @@
 import { Input } from './core/input';
 import { audio } from './audio/audio';
 import { Renderer } from './gfx/renderer';
-import { makeCanvas } from './gfx/pixbuf';
 import { Game } from './ui/game';
 import './style.css';
 
@@ -19,9 +18,9 @@ canvas.width = W;
 canvas.height = H;
 const ctx = canvas.getContext('2d', { alpha: false })!;
 ctx.imageSmoothingEnabled = false;
-const scene = makeCanvas(W, H);
-const sctx = scene.getContext('2d')!;
-sctx.imageSmoothingEnabled = false;
+// render straight into the display canvas (CSS does the pixel-exact upscale): saves a full-screen copy per frame
+const scene = canvas;
+const sctx = ctx;
 const renderer = new Renderer(sctx, W, H);
 const input = new Input(canvas);
 
@@ -30,7 +29,6 @@ function fit() {
   if (nw !== W) {
     W = nw;
     canvas.width = W;
-    scene.width = W;
     sctx.imageSmoothingEnabled = false;
     ctx.imageSmoothingEnabled = false;
     renderer.resize(W, H);

@@ -132,6 +132,11 @@ export class Renderer {
       dx += seg.curve;
       seg.clip = maxy;
       seg.fogF = 1 - Math.exp(-Math.max(0, z1) * this.theme.fogDensity * seg.fog);
+      if (cam.drawDist < 300) {
+        // reduced draw distance: fade the far end into fog so the cut is not visible
+        const e = Math.min(1, Math.max(0, (n - drawDist * 0.55) / (drawDist * 0.45)));
+        if (e * e > seg.fogF) seg.fogF = e * e;
+      }
       this.vis[this.visN++] = seg;
       if (z2 <= NEAR) continue;
       // near-plane clip
