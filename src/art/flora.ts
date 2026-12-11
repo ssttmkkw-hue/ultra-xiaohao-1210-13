@@ -126,12 +126,12 @@ export function pine(rng: Rng, o: { h: number; w: number; leaf: Ramp; trunk: Ram
     // jagged drooping tier
     const pts: [number, number][] = [[bx, yt]];
     const nJ = Math.max(3, Math.round(hw / 3));
-    for (let j = 0; j <= nJ; j++) {
-      const u = j / nJ;
-      const x = bx + hw * u;
-      pts.push([x, yb - (1 - u) * 2 + (j % 2 ? -2 : 1) + rng.range(-1, 1)]);
-    }
+    // outline: apex -> right tip -> along the drooping bottom edge -> left tip -> apex
     for (let j = nJ; j >= 0; j--) {
+      const u = j / nJ;
+      pts.push([bx + hw * u, yb - (1 - u) * 2 + (j % 2 ? -2 : 1) + rng.range(-1, 1)]);
+    }
+    for (let j = 1; j <= nJ; j++) {
       const u = j / nJ;
       pts.push([bx - hw * u, yb - (1 - u) * 2 + (j % 2 ? -2 : 1) + rng.range(-1, 1)]);
     }

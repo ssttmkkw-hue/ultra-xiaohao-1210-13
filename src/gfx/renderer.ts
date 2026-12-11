@@ -280,17 +280,18 @@ export class Renderer {
       // --- road ---
       this.span(rowOff, cx - hw * sc, cx + hw * sc, seg.ice > 0 && iceTex ? iceTex : road, wz, cx, sc, ipx, rowPal);
       // --- headlight pool (night / tunnel) ---
-      if (hl > 0 && z < 70 && z > 3) {
-        const k = hl * Math.min(1, (z - 3) / 6) * (1 - z / 70);
+      if (hl > 0 && z < 46 && z > 2.5) {
+        const fall = 1 - z / 46;
+        const k = hl * Math.min(1, (z - 2.5) / 5) * fall * Math.sqrt(fall);
         if (k > 0.02) {
           const p2 = this.rowPal2;
-          const boost = 1 + 1.6 * k;
+          const boost = 1 + 1.4 * k;
           for (let i = 0; i < nPal; i++) {
             const c = rowPal[i];
             const cr = Math.min(255, (c & 255) * boost + 18 * k), cg = Math.min(255, ((c >>> 8) & 255) * boost + 16 * k), cb = Math.min(255, ((c >>> 16) & 255) * boost + 10 * k);
             p2[i] = (255 << 24) | (cb << 16) | (cg << 8) | cr;
           }
-          const spread = 1.6 + z * 0.16;
+          const spread = 1.3 + z * 0.07;
           const hx = cx + this.headX * sc;
           const a = hx - spread * sc, b = hx + spread * sc;
           // remap existing pixels in span via lookup on index -> we re-run span with lit palette

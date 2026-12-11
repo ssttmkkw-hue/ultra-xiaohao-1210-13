@@ -1061,7 +1061,7 @@ export class Game {
         const y = 60 + i * 15;
         drawText(ctx, k, x, y, { color: '#9fb4ff', shadow: OUT });
         drawText(ctx, v, x + 200, y, { color: nb ? (Math.floor(this.t * 4) % 2 ? '#ffe27a' : '#ff9a3c') : '#ffffff', align: 'right', shadow: OUT });
-        if (nb) drawText(ctx, 'NEW RECORD', x + 204, y, { color: '#ffe27a', shadow: OUT });
+        if (nb) drawText(ctx, 'NEW!', x + 96, y, { color: Math.floor(this.t * 4) % 2 ? '#ffe27a' : '#ff7a3a', shadow: OUT });
       });
     }
     // buttons
