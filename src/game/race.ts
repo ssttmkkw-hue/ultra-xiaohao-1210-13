@@ -1057,6 +1057,7 @@ export class Race {
     }
     r.drawSprites();
     this.particles.draw(r);
+    r.drawStormVeil();
     void segs;
   }
 }

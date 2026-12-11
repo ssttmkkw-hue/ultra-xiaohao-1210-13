@@ -737,7 +737,8 @@ export class Game {
     const r = this.race;
     if (!r) return;
     r.render(this.c.renderer);
-    r.weather.draw(ctx, r.cam, this.W, r.player.v, r.theme.weather === 'dust' ? r.track.seg(r.player.dist).fog - 0.6 : 1);
+    const lf = r.track.seg(r.player.dist).fog;
+    r.weather.draw(ctx, r.cam, this.W, r.player.v, r.theme.weather === 'dust' ? lf - 0.6 : Math.max(1, lf * 0.7));
     this.post(r);
     if (!noHud) drawHUD(ctx, r, this.W, this.H, this.c.input, this.c.input.usingTouch);
     if (this.paused) this.drawPause(ctx);

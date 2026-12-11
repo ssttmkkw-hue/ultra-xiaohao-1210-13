@@ -107,6 +107,13 @@ export class Renderer {
     const W = this.W, H = this.H;
 
     this.drawBackground();
+    // inside a low-visibility zone (sandstorm / blizzard: seg.fog > 1) the sky and backdrop disappear into the haze
+    const lf = (track.seg(cam.z + 20).fog + track.seg(cam.z + 120).fog) / 2;
+    this.stormK = Math.min(1, Math.max(0, (lf - 1.2) / 4.5));
+    if (this.stormK > 0) {
+      ctx.fillStyle = css(this.fogColor, 0.88 * this.stormK);
+      ctx.fillRect(0, 0, W, H);
+    }
 
     const segs = track.segs;
     const nSegs = segs.length;
@@ -161,6 +168,19 @@ export class Renderer {
     }
     this.roadCtx.putImageData(this.img, 0, 0);
     ctx.drawImage(this.roadCv, 0, 0);
+  }
+
+  stormK = 0;
+  /** airborne dust over everything (call after sprites) */
+  drawStormVeil() {
+    if (this.stormK <= 0) return;
+    const ctx = this.ctx;
+    const g = ctx.createLinearGradient(0, 0, 0, this.H);
+    g.addColorStop(0, css(this.fogColor, 0.5 * this.stormK));
+    g.addColorStop(0.55, css(this.fogColor, 0.34 * this.stormK));
+    g.addColorStop(1, css(this.fogColor, 0.12 * this.stormK));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, this.W, this.H);
   }
 
   private tmpP: Proj = { wx: 0, wy: 0, wz: 0, sx: 0, sy: 0, sw: 0, sc: 0 };

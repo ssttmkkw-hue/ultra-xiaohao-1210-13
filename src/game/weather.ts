@@ -91,8 +91,9 @@ export class Weather {
       } else if (this.kind === 'dust') {
         const s = Math.max(1, Math.round(0.05 * sc * p.s));
         ctx.fillStyle = DUST[p.c % 3];
-        ctx.globalAlpha = 0.6 * amount;
-        ctx.fillRect(Math.round(sx), Math.round(sy), s * 3, s);
+        ctx.globalAlpha = Math.min(0.85, 0.6 * amount);
+        // heavier dust = longer wind-blown streaks
+        ctx.fillRect(Math.round(sx), Math.round(sy), Math.round(s * 3 * (1 + Math.min(4, Math.max(0, amount - 1)) * 0.7)), s);
       }
     }
     ctx.globalAlpha = 1;

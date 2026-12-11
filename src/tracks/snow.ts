@@ -55,6 +55,14 @@ export function buildSnowTrack(th: Theme): Track {
   t.finish();
   const N = t.segs.length;
 
+  // ridge whiteout: spindrift blows across the exposed crest, visibility drops then clears for the final run
+  const wa = mark.ridge - 8, wb = mark.final + 14;
+  t.range(wa, wb, (s, k) => {
+    const u = k / (wb - wa);
+    const a = Math.min(1, u / 0.3), b = Math.min(1, (1 - u) / 0.3);
+    s.fog = 1 + 3.6 * a * a * (3 - 2 * a) * b * b * (3 - 2 * b);
+  });
+
   // ice: the lake causeway is glazed; the descent esses have icy apexes
   t.range(mark.lake + 6, mark.lakeEnd - 4, (s) => (s.ice = 1));
   t.range(mark.descent + 14, mark.descent + 30, (s) => (s.ice = 0.7));
